@@ -1,0 +1,1 @@
+ALTER TABLE "demo_meta" ADD COLUMN "server" varchar(1024) NOT NULL;

@@ -1,0 +1,109 @@
+services:
+  nginx:
+    build: ./nginx
+    image: misarmy/nginx:local
+    restart: always
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - letsencrypt:/etc/letsencrypt
+      - ./nginx/html:/var/www/html
+    depends_on:
+      - demos_app
+      - bans_app
+
+  demos_app:
+    build: ./demos
+    image: misarmy/demos:local
+    restart: always
+    environment:
+      DB_USER: ${DEMOS_DB_USER:-demos}
+      DB_PASS: ${DEMOS_DB_PASS:-demos}
+      DB_NAME: ${DEMOS_DB_NAME:-demos}
+      DB_HOST: ${DEMOS_DB_HOST:-demos_db}
+      API_TOKEN: ${DEMOS_API_TOKEN:-token}
+    volumes:
+      - demos_app_data:/app/demos
+    networks:
+      - default
+      - misarmy_l4d2
+    depends_on:
+      demos_db_migrate:
+        condition: service_completed_successfully
+
+  demos_db:
+    image: postgres:16
+    restart: always
+    environment:
+      - POSTGRES_DB=${DEMOS_DB_NAME:-demos}
+      - POSTGRES_USER=${DEMOS_DB_USER:-demos}
+      - POSTGRES_PASSWORD=${DEMOS_DB_PASS:-demos}
+    volumes:
+    - demos_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "${DEMOS_DB_USER:-demos}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  demos_db_migrate:
+    build: ./demos
+    image: misarmy/demos:local
+    environment:
+      DB_USER: ${DEMOS_DB_USER:-demos}
+      DB_PASS: ${DEMOS_DB_PASS:-demos}
+      DB_NAME: ${DEMOS_DB_NAME:-demos}
+      DB_HOST: ${DEMOS_DB_HOST:-demos_db}
+    volumes:
+      - ./demos/drizzle.config.ts:/app/drizzle.config.ts
+      - ./demos/drizzle:/app/drizzle
+    depends_on:
+      demos_db:
+        condition: service_healthy
+    command: npx --yes drizzle-kit migrate
+
+  bans_app:
+    build:
+      context: ./bans
+      args:
+        - SBPP_COMMIT=0688ab3dd6fa37f59e0296a2a54ec95a861bb92c
+    image: misarmy/bans:local
+    restart: always
+    volumes:
+      - bans_app_data:/var/www/html
+    depends_on:
+      bans_db:
+        condition: service_healthy
+
+  bans_db:
+    image: mariadb:11.8
+    restart: always
+    environment:
+      - MYSQL_USER=${BANS_DB_USER:-bans}
+      - MYSQL_PASSWORD=${BANS_DB_PASS:-bans}
+      - MYSQL_DATABASE=${BANS_DB_NAME:-bans}
+      - MYSQL_RANDOM_ROOT_PASSWORD=yes
+    volumes:
+      - bans_db_data:/var/lib/mysql
+    networks:
+      - default
+      - misarmy_l4d2
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb -u $$MYSQL_USER --password=$$MYSQL_PASSWORD -e 'SELECT 1;' $$MYSQL_DATABASE"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  nginx-conf:
+  letsencrypt:
+  certbot-challenge:
+  demos_app_data:
+  demos_db_data:
+  bans_app_data:
+  bans_db_data:
+
+networks:
+  misarmy_l4d2:
+    external: true

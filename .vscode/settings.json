@@ -1,0 +1,27 @@
+{
+    "cSpell.words": [
+        "autoincrement",
+        "certbot",
+        "certonly",
+        "dhparams",
+        "enmod",
+        "fullchain",
+        "healthcheck",
+        "ilike",
+        "isready",
+        "keepalive",
+        "letsencrypt",
+        "libgmp",
+        "libzip",
+        "misarmy",
+        "mysqladmin",
+        "mysqli",
+        "phar",
+        "privkey",
+        "referer",
+        "SBPP",
+        "sendfile",
+        "sourcebans",
+        "webroot"
+    ]
+}
