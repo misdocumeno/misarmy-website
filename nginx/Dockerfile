@@ -10,8 +10,8 @@ RUN mkdir -p /var/www/certbot
 
 RUN rm /etc/nginx/conf.d/default.conf
 
+# we copy so certbot can modify them to support https
 COPY nginx.conf /etc/nginx/nginx.conf
-
 COPY conf.d/ /etc/nginx/conf.d/
 
 COPY entrypoint.sh /entrypoint.sh
