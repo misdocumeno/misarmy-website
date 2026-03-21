@@ -40,9 +40,9 @@ services:
       - POSTGRES_USER=${DEMOS_DB_USER:-demos}
       - POSTGRES_PASSWORD=${DEMOS_DB_PASS:-demos}
     volumes:
-    - demos-db-data:/var/lib/postgresql/data
+      - demos-db-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "${DEMOS_DB_USER:-demos}"]
+      test: ['CMD', 'pg_isready', '-U', '${DEMOS_DB_USER:-demos}']
       interval: 10s
       timeout: 5s
       retries: 5
@@ -90,7 +90,7 @@ services:
       - default
       - misarmy-l4d2
     healthcheck:
-      test: ["CMD-SHELL", "mariadb -u $$MYSQL_USER --password=$$MYSQL_PASSWORD -e 'SELECT 1;' $$MYSQL_DATABASE"]
+      test: ['CMD-SHELL', "mariadb -u $$MYSQL_USER --password=$$MYSQL_PASSWORD -e 'SELECT 1;' $$MYSQL_DATABASE"]
       interval: 10s
       timeout: 5s
       retries: 5
